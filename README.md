@@ -6,12 +6,12 @@ People often lose track of where their money goes. This web app lets a user reco
 ## 2. Tech Stack
 - Frontend: HTML, CSS, JavaScript
 - Backend: Node.js with Express
-- Database: MongoDB
+- Database: SQLite
 
 ## 3. Architecture
 ```mermaid
 flowchart LR
-  U[User] --> F[Frontend] -->|REST API| B[Express Backend] --> D[(MongoDB)]
+  U[User] --> F[Frontend] -->|REST API| B[Express Backend] --> D[(SQLite)]
 ```
 
 ## 4. Data Models

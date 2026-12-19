@@ -1,5 +1,72 @@
 const express = require("express");
+const { DatabaseSync } = require("node:sqlite");
+
 const app = express();
 app.use(express.json());
-app.get("/api/health", (req, res) => res.json({ status: "ok" }));
-app.listen(3000, () => console.log("Server running on port 3000"));
+
+// Database: data is saved in expenses.db
+const db = new DatabaseSync(process.env.DB_FILE || "expenses.db");
+db.exec(`CREATE TABLE IF NOT EXISTS expenses (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  amount REAL NOT NULL,
+  category TEXT NOT NULL,
+  date TEXT NOT NULL
+)`);
+
+const CATEGORIES = ["Food", "Travel", "Bills", "Shopping", "Other"];
+
+// Validation
+function validate({ title, amount, category, date } = {}) {
+  if (typeof title !== "string" || !title.trim()) return "Title is required";
+  if (typeof amount !== "number" || !(amount > 0)) return "Amount must be a number above 0";
+  if (!CATEGORIES.includes(category)) return "Category must be one of: " + CATEGORIES.join(", ");
+  const d = new Date(date);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(d) || !d.toISOString().startsWith(date))
+    return "Date must be a real date in YYYY-MM-DD format";
+  return null;
+}
+
+const find = (id) => db.prepare("SELECT * FROM expenses WHERE id = ?").get(Number(id));
+
+app.get("/api/expenses", (req, res) => {
+  res.json(db.prepare("SELECT * FROM expenses ORDER BY date DESC").all());
+});
+
+app.get("/api/expenses/summary", (req, res) => {
+  res.json(db.prepare(`SELECT substr(date, 1, 7) AS month, category, SUM(amount) AS total
+    FROM expenses GROUP BY month, category ORDER BY month DESC`).all());
+});
+
+app.get("/api/expenses/:id", (req, res) => {
+  const expense = find(req.params.id);
+  if (!expense) return res.status(404).json({ error: "Expense not found" });
+  res.json(expense);
+});
+
+app.post("/api/expenses", (req, res) => {
+  const error = validate(req.body);
+  if (error) return res.status(400).json({ error });
+  const { title, amount, category, date } = req.body;
+  const result = db.prepare("INSERT INTO expenses (title, amount, category, date) VALUES (?, ?, ?, ?)")
+    .run(title.trim(), amount, category, date);
+  res.status(201).json(find(result.lastInsertRowid));
+});
+
+app.put("/api/expenses/:id", (req, res) => {
+  if (!find(req.params.id)) return res.status(404).json({ error: "Expense not found" });
+  const error = validate(req.body);
+  if (error) return res.status(400).json({ error });
+  const { title, amount, category, date } = req.body;
+  db.prepare("UPDATE expenses SET title = ?, amount = ?, category = ?, date = ? WHERE id = ?")
+    .run(title.trim(), amount, category, date, Number(req.params.id));
+  res.json(find(req.params.id));
+});
+
+app.delete("/api/expenses/:id", (req, res) => {
+  if (!find(req.params.id)) return res.status(404).json({ error: "Expense not found" });
+  db.prepare("DELETE FROM expenses WHERE id = ?").run(Number(req.params.id));
+  res.json({ message: "Expense deleted" });
+});
+
+app.listen(3000, () => console.log("Server running on http://localhost:3000/api/expenses"));

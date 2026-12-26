@@ -1,8 +1,21 @@
 const express = require("express");
+const path = require("path");
 const { DatabaseSync } = require("node:sqlite");
 
 const app = express();
 app.use(express.json());
+
+// Allow the frontend to call this API (also works if index.html is opened directly)
+app.use((req, res, next) => {
+  res.header("Access-Control-Allow-Origin", "*");
+  res.header("Access-Control-Allow-Headers", "Content-Type");
+  res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+  if (req.method === "OPTIONS") return res.sendStatus(204);
+  next();
+});
+
+// Serve the frontend at http://localhost:3000
+app.use(express.static(path.join(__dirname, "..", "frontend")));
 
 // Database: data is saved in expenses.db
 const db = new DatabaseSync(process.env.DB_FILE || "expenses.db");
@@ -69,4 +82,4 @@ app.delete("/api/expenses/:id", (req, res) => {
   res.json({ message: "Expense deleted" });
 });
 
-app.listen(3000, () => console.log("Server running on http://localhost:3000/api/expenses"));
+app.listen(3000, () => console.log("ExpenseWise running on http://localhost:3000"));

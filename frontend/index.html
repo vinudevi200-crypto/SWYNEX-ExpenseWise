@@ -2,10 +2,493 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>ExpenseWise</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ExpenseWise – Personal Expense Tracking System</title>
+  <style>
+    :root {
+      --bg1: #2a0a5e;
+      --bg2: #6a11cb;
+      --bg3: #c2257b;
+      --card: rgba(24, 6, 64, 0.72);
+      --card-edge: rgba(255, 255, 255, 0.18);
+      --text: #fff8ee;
+      --muted: #d9c8ff;
+      --pink: #ff4d8d;
+      --orange: #ff9f1c;
+      --yellow: #ffd60a;
+      --green: #2ee59d;
+      --sky: #36c5f0;
+      --violet: #b388ff;
+      --red: #ff5a5f;
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Segoe UI", Tahoma, sans-serif;
+      color: var(--text);
+      background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 55%, var(--bg3) 100%) fixed;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 18px 48px; }
+
+    header {
+      display: flex; flex-wrap: wrap; gap: 14px;
+      align-items: center; justify-content: space-between;
+      margin-bottom: 22px;
+    }
+    h1 { margin: 0; font-size: 2.3rem; letter-spacing: 0.5px; }
+    h1 span { color: var(--yellow); }
+    .tagline { margin: 2px 0 0; color: var(--muted); }
+    h2 { margin: 0 0 14px; font-size: 1.25rem; }
+
+    button {
+      font: inherit; font-weight: 700; color: #1b0840;
+      border: 0; border-radius: 999px; padding: 10px 20px;
+      cursor: pointer; transition: transform .12s, box-shadow .12s, filter .12s;
+      box-shadow: 0 4px 0 rgba(0,0,0,.28);
+    }
+    button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    button:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.28); }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid var(--yellow); outline-offset: 2px;
+    }
+    button:disabled { opacity: .55; cursor: wait; }
+
+    .btn-green { background: var(--green); }
+    .btn-sky { background: var(--sky); }
+    .btn-violet { background: var(--violet); }
+    .btn-pink { background: var(--pink); color: #fff; }
+    .btn-orange { background: var(--orange); }
+    .btn-yellow { background: var(--yellow); }
+    .btn-red { background: var(--red); color: #fff; }
+    .small { padding: 6px 14px; font-size: .9rem; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+    .stat { border-radius: 20px; padding: 18px 20px; color: #1b0840; box-shadow: 0 6px 0 rgba(0,0,0,.25); }
+    .stat .label { font-weight: 700; opacity: .85; }
+    .stat .value { font-size: 2rem; font-weight: 800; line-height: 1.2; word-break: break-word; }
+    .stat.pink { background: var(--pink); color: #fff; }
+    .stat.orange { background: var(--orange); }
+    .stat.sky { background: var(--sky); }
+
+    .layout { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
+    .card {
+      background: var(--card); border: 2px solid var(--card-edge);
+      border-radius: 22px; padding: 20px;
+      backdrop-filter: blur(6px);
+    }
+    .stack { display: grid; gap: 20px; }
+
+    label { display: block; font-weight: 700; margin: 12px 0 4px; }
+    input, select {
+      width: 100%; font: inherit; color: #1b0840; background: #fff3c9;
+      border: 3px solid transparent; border-radius: 14px; padding: 10px 12px;
+    }
+    input:focus, select:focus { border-color: var(--pink); }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .filters button.active { outline: 3px solid #fff; outline-offset: 2px; }
+
+    .item {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+      background: rgba(255,255,255,.08); border-left: 8px solid var(--violet);
+      border-radius: 16px; padding: 12px 14px; margin-bottom: 10px;
+    }
+    .item .info { flex: 1 1 180px; min-width: 0; }
+    .item .title { font-weight: 800; font-size: 1.05rem; overflow-wrap: anywhere; }
+    .item .meta { color: var(--muted); font-size: .9rem; }
+    .item .amount { font-size: 1.25rem; font-weight: 800; color: var(--yellow); }
+    .item .actions { display: flex; gap: 8px; }
+    .badge {
+      display: inline-block; border-radius: 999px; padding: 1px 10px;
+      font-weight: 800; font-size: .8rem; color: #1b0840;
+    }
+
+    .month { margin-bottom: 12px; }
+    .month .head { display: flex; justify-content: space-between; font-weight: 800; margin-bottom: 6px; }
+    .month .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .state { text-align: center; padding: 28px 10px; color: var(--muted); }
+    .spinner {
+      width: 44px; height: 44px; margin: 0 auto 12px; border-radius: 50%;
+      border: 6px solid rgba(255,255,255,.25); border-top-color: var(--yellow);
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
+
+    .banner {
+      display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: var(--red); color: #fff; font-weight: 700;
+      border-radius: 16px; padding: 12px 16px; margin-bottom: 18px;
+    }
+    .banner.show { display: flex; }
+    .form-error { display: none; margin-top: 12px; background: var(--red); color: #fff; font-weight: 700; border-radius: 12px; padding: 8px 12px; }
+    .form-error.show { display: block; }
+
+    #toast {
+      position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 90px);
+      background: var(--green); color: #1b0840; font-weight: 800;
+      border-radius: 999px; padding: 12px 24px; box-shadow: 0 6px 0 rgba(0,0,0,.3);
+      transition: transform .25s; z-index: 5;
+    }
+    #toast.show { transform: translate(-50%, 0); }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr; }
+      h1 { font-size: 1.8rem; }
+    }
+  </style>
 </head>
 <body>
-  <h1>ExpenseWise</h1>
-  <p>Coming soon.</p>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Expense<span>Wise</span> 💸</h1>
+        <p class="tagline">Know where every rupee goes.</p>
+      </div>
+      <button id="refreshBtn" class="btn-sky" type="button">Refresh data</button>
+    </header>
+
+    <div id="banner" class="banner" role="alert">
+      <span id="bannerText"></span>
+      <button id="retryBtn" class="btn-yellow small" type="button">Try again</button>
+    </div>
+
+    <section class="stats" aria-label="Summary">
+      <div class="stat pink"><div class="label">Total spent</div><div class="value" id="statTotal">₹0</div></div>
+      <div class="stat orange"><div class="label">Expenses recorded</div><div class="value" id="statCount">0</div></div>
+      <div class="stat sky"><div class="label">Biggest category</div><div class="value" id="statTop">–</div></div>
+    </section>
+
+    <div class="layout">
+      <div class="stack">
+        <section class="card" aria-labelledby="formTitle">
+          <h2 id="formTitle">Add an expense</h2>
+          <form id="expenseForm" novalidate>
+            <label for="title">What did you spend on?</label>
+            <input id="title" type="text" placeholder="Lunch, bus ticket, recharge…" autocomplete="off">
+
+            <label for="amount">Amount (₹)</label>
+            <input id="amount" type="number" step="0.01" placeholder="80">
+
+            <label for="category">Category</label>
+            <select id="category">
+              <option>Food</option><option>Travel</option><option>Bills</option>
+              <option>Shopping</option><option>Other</option>
+            </select>
+
+            <label for="date">Date</label>
+            <input id="date" type="date">
+
+            <div id="formError" class="form-error" role="alert"></div>
+
+            <div class="row">
+              <button id="saveBtn" class="btn-green" type="submit">Add expense</button>
+              <button id="cancelBtn" class="btn-violet" type="button">Clear form</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card" aria-labelledby="monthTitle">
+          <h2 id="monthTitle">Month by month</h2>
+          <div id="months"></div>
+        </section>
+      </div>
+
+      <section class="card" aria-labelledby="listTitle">
+        <h2 id="listTitle">Your expenses</h2>
+        <div id="filters" class="filters" role="group" aria-label="Filter by category"></div>
+        <div id="list"></div>
+      </section>
+    </div>
+  </div>
+  <div id="toast" role="status"></div>
+
+<script>
+  // When opened through http://localhost:3000 the API is on the same address.
+  const API = location.protocol === "file:" ? "http://localhost:3000" : "";
+
+  const CATS = {
+    Food:     { color: "#ff9f1c", icon: "🍔" },
+    Travel:   { color: "#36c5f0", icon: "✈️" },
+    Bills:    { color: "#ffd60a", icon: "🧾" },
+    Shopping: { color: "#ff4d8d", icon: "🛍️" },
+    Other:    { color: "#2ee59d", icon: "✨" }
+  };
+
+  const $ = (id) => document.getElementById(id);
+  let expenses = [];
+  let summary = [];
+  let filter = "All";
+  let editingId = null;
+
+  const money = (n) => "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+  const today = () => {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  };
+
+  // ---- Talking to the backend ----
+  async function api(path, options) {
+    let res;
+    try {
+      res = await fetch(API + path, {
+        headers: { "Content-Type": "application/json" },
+        ...options
+      });
+    } catch (e) {
+      throw new Error("Cannot reach the server. Open a terminal in the backend folder and run: npm start");
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+    return data;
+  }
+
+  async function load() {
+    showLoading();
+    hideBanner();
+    try {
+      const [list, months] = await Promise.all([api("/api/expenses"), api("/api/expenses/summary")]);
+      expenses = list;
+      summary = months;
+      render();
+    } catch (e) {
+      $("list").replaceChildren(stateBox("😕", "We could not load your expenses."));
+      $("months").replaceChildren();
+      showBanner(e.message);
+    }
+  }
+
+  async function save(event) {
+    event.preventDefault();
+    const body = {
+      title: $("title").value,
+      amount: $("amount").value === "" ? null : Number($("amount").value),
+      category: $("category").value,
+      date: $("date").value
+    };
+    setFormError("");
+    $("saveBtn").disabled = true;
+    try {
+      if (editingId) {
+        await api("/api/expenses/" + editingId, { method: "PUT", body: JSON.stringify(body) });
+        toast("Expense updated ✅");
+      } else {
+        await api("/api/expenses", { method: "POST", body: JSON.stringify(body) });
+        toast("Expense added 🎉");
+      }
+      resetForm();
+      await load();
+    } catch (e) {
+      setFormError(e.message);
+    } finally {
+      $("saveBtn").disabled = false;
+    }
+  }
+
+  async function remove(id) {
+    if (!confirm("Delete this expense?")) return;
+    try {
+      await api("/api/expenses/" + id, { method: "DELETE" });
+      if (editingId === id) resetForm();
+      toast("Expense deleted 🗑️");
+      await load();
+    } catch (e) {
+      showBanner(e.message);
+    }
+  }
+
+  // ---- Form ----
+  function startEdit(item) {
+    editingId = item.id;
+    $("title").value = item.title;
+    $("amount").value = item.amount;
+    $("category").value = item.category;
+    $("date").value = item.date;
+    $("formTitle").textContent = "Edit expense";
+    $("saveBtn").textContent = "Save changes";
+    $("cancelBtn").textContent = "Cancel edit";
+    setFormError("");
+    $("title").focus();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function resetForm() {
+    editingId = null;
+    $("expenseForm").reset();
+    $("date").value = today();
+    $("formTitle").textContent = "Add an expense";
+    $("saveBtn").textContent = "Add expense";
+    $("cancelBtn").textContent = "Clear form";
+    setFormError("");
+  }
+
+  function setFormError(msg) {
+    $("formError").textContent = msg;
+    $("formError").classList.toggle("show", Boolean(msg));
+  }
+
+  // ---- Drawing the page ----
+  function render() {
+    renderStats();
+    renderFilters();
+    renderList();
+    renderMonths();
+  }
+
+  function renderStats() {
+    const total = expenses.reduce((sum, e) => sum + e.amount, 0);
+    $("statTotal").textContent = money(total);
+    $("statCount").textContent = expenses.length;
+    const byCat = {};
+    expenses.forEach((e) => { byCat[e.category] = (byCat[e.category] || 0) + e.amount; });
+    const top = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0];
+    $("statTop").textContent = top ? CATS[top[0]].icon + " " + top[0] : "–";
+  }
+
+  function renderFilters() {
+    const names = ["All", ...Object.keys(CATS)];
+    const buttons = names.map((name) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "small" + (filter === name ? " active" : "");
+      b.style.background = name === "All" ? "#b388ff" : CATS[name].color;
+      b.textContent = name === "All" ? "All" : CATS[name].icon + " " + name;
+      b.addEventListener("click", () => { filter = name; renderFilters(); renderList(); });
+      return b;
+    });
+    $("filters").replaceChildren(...buttons);
+  }
+
+  function renderList() {
+    const shown = expenses.filter((e) => filter === "All" || e.category === filter);
+    if (expenses.length === 0) {
+      $("list").replaceChildren(stateBox("🪙", "No expenses yet. Add your first one using the form."));
+      return;
+    }
+    if (shown.length === 0) {
+      $("list").replaceChildren(stateBox("🔍", "No " + filter + " expenses. Pick another category."));
+      return;
+    }
+    const rows = shown.map((e) => {
+      const row = document.createElement("div");
+      row.className = "item";
+      row.style.borderLeftColor = CATS[e.category].color;
+
+      const info = document.createElement("div");
+      info.className = "info";
+      const title = document.createElement("div");
+      title.className = "title";
+      title.textContent = e.title;
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      const badge = document.createElement("span");
+      badge.className = "badge";
+      badge.style.background = CATS[e.category].color;
+      badge.textContent = CATS[e.category].icon + " " + e.category;
+      meta.append(badge, " " + e.date);
+      info.append(title, meta);
+
+      const amount = document.createElement("div");
+      amount.className = "amount";
+      amount.textContent = money(e.amount);
+
+      const actions = document.createElement("div");
+      actions.className = "actions";
+      const edit = document.createElement("button");
+      edit.type = "button"; edit.className = "btn-sky small"; edit.textContent = "Edit";
+      edit.addEventListener("click", () => startEdit(e));
+      const del = document.createElement("button");
+      del.type = "button"; del.className = "btn-red small"; del.textContent = "Delete";
+      del.addEventListener("click", () => remove(e.id));
+      actions.append(edit, del);
+
+      row.append(info, amount, actions);
+      return row;
+    });
+    $("list").replaceChildren(...rows);
+  }
+
+  function renderMonths() {
+    if (summary.length === 0) {
+      $("months").replaceChildren(stateBox("📅", "Monthly totals will show up here."));
+      return;
+    }
+    const byMonth = {};
+    summary.forEach((r) => { (byMonth[r.month] = byMonth[r.month] || []).push(r); });
+    const blocks = Object.keys(byMonth).sort().reverse().map((m) => {
+      const [y, mo] = m.split("-").map(Number);
+      const name = new Date(y, mo - 1, 1).toLocaleString("en-IN", { month: "long", year: "numeric" });
+      const total = byMonth[m].reduce((s, r) => s + r.total, 0);
+
+      const block = document.createElement("div");
+      block.className = "month";
+      const head = document.createElement("div");
+      head.className = "head";
+      const left = document.createElement("span");
+      left.textContent = name;
+      const right = document.createElement("span");
+      right.textContent = money(total);
+      head.append(left, right);
+
+      const chips = document.createElement("div");
+      chips.className = "chips";
+      byMonth[m].forEach((r) => {
+        const c = document.createElement("span");
+        c.className = "badge";
+        c.style.background = CATS[r.category].color;
+        c.textContent = CATS[r.category].icon + " " + r.category + " " + money(r.total);
+        chips.append(c);
+      });
+      block.append(head, chips);
+      return block;
+    });
+    $("months").replaceChildren(...blocks);
+  }
+
+  // ---- Loading, error and message helpers ----
+  function stateBox(icon, text) {
+    const box = document.createElement("div");
+    box.className = "state";
+    box.textContent = icon + " " + text;
+    return box;
+  }
+
+  function showLoading() {
+    const box = document.createElement("div");
+    box.className = "state";
+    const spin = document.createElement("div");
+    spin.className = "spinner";
+    box.append(spin, "Loading your expenses…");
+    $("list").replaceChildren(box);
+  }
+
+  function showBanner(msg) {
+    $("bannerText").textContent = msg;
+    $("banner").classList.add("show");
+  }
+  function hideBanner() { $("banner").classList.remove("show"); }
+
+  let toastTimer;
+  function toast(msg) {
+    $("toast").textContent = msg;
+    $("toast").classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2200);
+  }
+
+  // ---- Start ----
+  $("expenseForm").addEventListener("submit", save);
+  $("cancelBtn").addEventListener("click", resetForm);
+  $("refreshBtn").addEventListener("click", load);
+  $("retryBtn").addEventListener("click", load);
+  resetForm();
+  load();
+</script>
 </body>
 </html>

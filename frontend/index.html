@@ -210,8 +210,10 @@
   <div id="toast" role="status"></div>
 
 <script>
-  // When opened through http://localhost:3000 the API is on the same address.
-  const API = location.protocol === "file:" ? "http://localhost:3000" : "";
+  // For the hosted version, put your backend address here (example: "https://your-api.onrender.com").
+  // Leave it empty when the backend serves this page (http://localhost:3000).
+  const BACKEND_URL = "";
+  const API = BACKEND_URL || (location.protocol === "file:" ? "http://localhost:3000" : "");
 
   const CATS = {
     Food:     { color: "#ff9f1c", icon: "🍔" },

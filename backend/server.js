@@ -27,6 +27,15 @@ db.exec(`CREATE TABLE IF NOT EXISTS expenses (
   date TEXT NOT NULL
 )`);
 
+// Add sample data when the database is empty (useful for the live demo)
+if (db.prepare("SELECT COUNT(*) AS n FROM expenses").get().n === 0) {
+  const today = new Date().toISOString().slice(0, 10);
+  const add = db.prepare("INSERT INTO expenses (title, amount, category, date) VALUES (?, ?, ?, ?)");
+  add.run("Lunch", 120, "Food", today);
+  add.run("Bus ticket", 45, "Travel", today);
+  add.run("Electricity bill", 850, "Bills", today);
+}
+
 const CATEGORIES = ["Food", "Travel", "Bills", "Shopping", "Other"];
 
 // Validation
@@ -82,4 +91,5 @@ app.delete("/api/expenses/:id", (req, res) => {
   res.json({ message: "Expense deleted" });
 });
 
-app.listen(3000, () => console.log("ExpenseWise running on http://localhost:3000"));
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log("ExpenseWise running on port " + PORT));

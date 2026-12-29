@@ -2,7 +2,7 @@
 
 ExpenseWise helps people record daily spending and see where their money goes. It is a full-stack web app built during the SWYNEX Full Stack Developer Internship.
 
-**Live demo:** https://YOUR-APP.onrender.com
+**Live demo:** https://swynex-expensewise.onrender.com
 *(Hosted on Render's free plan. The first load after a quiet period can take about a minute, and the data resets when the server restarts. Sample expenses are added automatically.)*
 
 ## Features

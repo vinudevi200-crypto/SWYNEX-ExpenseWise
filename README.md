@@ -2,18 +2,8 @@
 
 ExpenseWise helps people record daily spending and see where their money goes. It is a full-stack web app built during the SWYNEX Full Stack Developer Internship.
 
-**Live demo:** https://YOUR-SITE.netlify.app
-*(The API runs on free hosting. The first load after a quiet period can take about a minute, and the data resets when the server restarts. Sample expenses are added automatically.)*
-
-## Screenshots
-
-| Home | Edit an expense |
-|---|---|
-| ![Home](docs/home.png) | ![Edit](docs/edit.png) |
-
-| Validation error | Server error message |
-|---|---|
-| ![Validation](docs/validation.png) | ![Error](docs/error.png) |
+**Live demo:** https://YOUR-APP.onrender.com
+*(Hosted on Render's free plan. The first load after a quiet period can take about a minute, and the data resets when the server restarts. Sample expenses are added automatically.)*
 
 ## Features
 - Add, edit and delete expenses
@@ -26,14 +16,15 @@ ExpenseWise helps people record daily spending and see where their money goes. I
 - Input validation on the server (title, amount, category, date)
 
 ## Tech Stack
-- Frontend: HTML, CSS, JavaScript (hosted on Netlify)
-- Backend: Node.js, Express (hosted on Render)
+- Frontend: HTML, CSS, JavaScript
+- Backend: Node.js, Express
 - Database: SQLite
+- Hosting: Render (free plan)
 
 ## How it works
 ```mermaid
 flowchart LR
-  U[User] --> F[Frontend on Netlify] -->|REST API| B[Express API on Render] --> D[(SQLite)]
+  U[User] --> F[Frontend] -->|REST API| B[Express Backend] --> D[(SQLite)]
 ```
 
 ## API Routes
@@ -65,7 +56,6 @@ Open http://localhost:3000 in your browser. The backend also serves the frontend
 ```
 backend/    Express API and SQLite database
 frontend/   Web page
-docs/       Screenshots
 ```
 
 ## Internship Tasks
